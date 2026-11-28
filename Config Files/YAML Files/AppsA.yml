@@ -19,7 +19,7 @@ interfaces:
     - name: "vlan 10"
       shutdown: false
       ipv4:
-      address: 172.16.10.8
+        address: 172.16.10.8
         mask: 255.255.255.0
         gateway: 172.16.10.3
       ipv6: 
