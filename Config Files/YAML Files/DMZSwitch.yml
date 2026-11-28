@@ -29,42 +29,46 @@ interfaces:
     - name: Ethernet0/1
       vlan: 60
       ip_source_guard: true
+      mac_address: 02:42:2a:2c:81:00
+      ipv4_address: 172.18.60.10
       port_security:
         enabled: true
         mode: static
         maximum: 1
-        mac_address: 02:42:2a:2c:81:00
         violation: shutdown
     - name: Ethernet0/2
       vlan: 60
       ip_source_guard: true
+      mac_address: 02:42:6c:f8:93:00
+      ipv4_address: 172.18.60.13
       port_security:
         enabled: true
         mode: static
         maximum: 1
-        mac_address: 02:42:6c:f8:93:00
         violation: shutdown
     - name: Ethernet0/3
       vlan: 60
       ip_source_guard: true
+      mac_address: 02:42:0f:4e:84:00
+      ipv4_address: 172.18.60.11
       port_security:
         enabled: true
         mode: static
         maximum: 1
-        mac_address: 02:42:0f:4e:84:00
         violation: shutdown
     - name: Ethernet1/0
       vlan: 60
       ip_source_guard: true
+      mac_address: 02:42:45:c5:06:00
+      ipv4_address: 172.18.60.12
       port_security:
         enabled: true
         mode: static
         maximum: 1
-        mac_address: 02:42:45:c5:06:00
         violation: shutdown
   trunk:
     - name: Ethernet0/0
-      allowed_vlans: "10,60,100"
+      allowed_vlans: [10,60,100]
       native_vlan: 100
       dynamic_arp_inspection_trust: true
   unused_interfaces:
@@ -92,7 +96,7 @@ security:
       violation: shutdown
     dynamic_arp_inspection:
       enabled: true
-      vlans: "10,60"
+      vlans: [10,60]
     ip_source_guard:
       enabled: true
       mode: ip
