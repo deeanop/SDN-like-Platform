@@ -18,14 +18,11 @@ interfaces:
       description: "Loopback management interface"
       ipv4:
         address: 172.16.10.3
-        mask: 255.255.255.0
+        mask: 255.255.255.255
       ipv6:
         address: 2001:DB8:400:10::3
-        prefix: 64
+        prefix: 128
   Ethernet:
-    - name: Ethernet0/2
-      shutdown: false
-      description: "Towards DMZ"
     - name: Ethernet0/0
       shutdown: false
       description: "Towards Transitory"
@@ -35,6 +32,9 @@ interfaces:
       ipv6:
         address: 2001:DB8:DD:1::1
         prefix: 64
+      ipv6_eigrp:
+        enable: true
+        autonomous_system: 100
     - name: Ethernet0/1
       shutdown: false
       description: "Towards Outside"
@@ -44,6 +44,12 @@ interfaces:
       ipv6:
         address: 2001:DB8:300:10::1
         prefix: 64
+      ipv6_eigrp:
+        enable: true
+        autonomous_system: 100
+    - name: Ethernet0/2
+      shutdown: false
+      description: "Towards DMZ"
   subinterfaces:
     - name: Ethernet0/2.10
       vlan_id: 10
@@ -53,6 +59,9 @@ interfaces:
       ipv6:
         address: 2001:DB8:400:10::1
         prefix: 64
+      ipv6_eigrp:
+        enable: true
+        autonomous_system: 100
     - name: Ethernet0/2.10
       vlan_id: 60
       ipv4:
@@ -61,6 +70,9 @@ interfaces:
       ipv6:
         address: 2001:DB8:400:60::1
         prefix: 64
+      ipv6_eigrp:
+        enable: true
+        autonomous_system: 100
   unused_interfaces:
     Ethernet:
       range: "Ethernet0/3 - 1/3"
