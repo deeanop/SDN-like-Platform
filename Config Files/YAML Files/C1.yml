@@ -25,10 +25,6 @@ interfaces:
       ipv6:
         address: 2001:DB8:D1:10::3
         prefix: 64
-      ipv6_ospf: 
-        enable: true
-        process_id: 1
-        area: 0
     - name: Ethernet0/1
       shutdown: false
       description: "Towards C2"
@@ -38,10 +34,6 @@ interfaces:
       ipv6:
         address: 2001:DB8:C1:10::1
         prefix: 64
-      ipv6_ospf:
-        enable: true
-        process_id: 1
-        area: 0
     - name: Ethernet0/2
       shutdown: false
       description: "Towards C4"
@@ -51,10 +43,6 @@ interfaces:
       ipv6:
         address: 2001:DB8:C4:10::1
         prefix: 64
-      ipv6_ospf:
-        enable: true
-        process_id: 1
-        area: 0
   unused_interfaces:
     Ethernet:
       range: "Ethernet0/3 - 1/3"
@@ -100,17 +88,26 @@ routes:
       - name: OSPF
         process_id: 1
         router_id: 1.1.1.1
-        redistribute: static
-        networks:
-          - ipv4: 10.9.10.0
-            wildcard: 0.0.0.255
-            area: 0
-          - ipv4: 10.11.10.0
-            wildcard: 0.0.0.255
-            area: 0
-          - ipv4: 10.14.10.0
-            wildcard: 0.0.0.255
-            area: 0
+        ospfv2:
+          redistribute: static
+          networks:
+            - ipv4: 10.9.10.0
+              wildcard: 0.0.0.255
+              area: 0
+            - ipv4: 10.11.10.0
+              wildcard: 0.0.0.255
+              area: 0
+            - ipv4: 10.14.10.0
+              wildcard: 0.0.0.255
+              area: 0
+        ospfv3:
+          interfaces:
+            - name: Ethernet0/0
+              area: 0
+            - name: Ethernet0/1
+              area: 0
+            - name: Ethernet0/2
+              area: 0
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
