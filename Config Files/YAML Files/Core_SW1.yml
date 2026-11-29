@@ -68,6 +68,9 @@ interfaces:
       ipv6:
         address: 2001:DB8:D2:10::1
         prefix: 64
+      ipv6_eigrp:
+        enable: true
+        autonomous_system: 100
       standby:
         version: 2
         groups:
@@ -90,6 +93,9 @@ interfaces:
       ipv6:
         address: 2001:DB8:DD:1::2
         prefix: 64
+      ipv6_eigrp:
+        enable: true
+        autonomous_system: 100
     - name: Ethernet2/0
       shutdown: false
       description: "Mirror"
