@@ -125,6 +125,15 @@ spanning_tree:
       vlans: 50
     - role: secondary
       vlans: 10
+routes:
+  static_routes:
+    ipv4:
+      - destination: 0.0.0.0
+        mask: 0.0.0.0
+        next_hop: 10.10.10.3
+    ipv6:
+      - destination: ::/0
+        next_hop: 2001:DB8:D2:10::3
 security:
   service_password_encryption: true
   banner: "Unauthorized acccess prohibited"
