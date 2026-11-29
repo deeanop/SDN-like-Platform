@@ -11,12 +11,13 @@ interfaces:
       description: "Loopback management interface"
       ipv4:
         address: 10.15.10.1
-        mask: 255.255.255.0
+        mask: 255.255.255.255
       ipv6:
         address: 2001:DB8:C5:10::1
-        prefix: 64
+        prefix: 128
   Ethernet:
     - name: Ethernet0/0
+      shutdown: false
       description: "Towards WAN 1"
       ipv4:
         address: 10.9.10.3
@@ -24,7 +25,12 @@ interfaces:
       ipv6:
         address: 2001:DB8:D1:10::3
         prefix: 64
+      ipv6_ospf: 
+        enable: true
+        process_id: 1
+        area: 0
     - name: Ethernet0/1
+      shutdown: false
       description: "Towards C2"
       ipv4:
         address: 10.11.10.1
@@ -32,7 +38,12 @@ interfaces:
       ipv6:
         address: 2001:DB8:C1:10::1
         prefix: 64
+      ipv6_ospf:
+        enable: true
+        process_id: 1
+        area: 0
     - name: Ethernet0/2
+      shutdown: false
       description: "Towards C4"
       ipv4:
         address: 10.14.10.1
@@ -40,45 +51,66 @@ interfaces:
       ipv6:
         address: 2001:DB8:C4:10::1
         prefix: 64
+      ipv6_ospf:
+        enable: true
+        process_id: 1
+        area: 0
   unused_interfaces:
     Ethernet:
       range: "Ethernet0/3 - 1/3"
     Serial:
       range: "Serial2/0 - 3/3"
     shutdown: true
-static_routes:
-  ipv4:
-    - destination: 192.168.10.0
-      mask: 255.255.255.0
-      next_hop: 10.9.10.5
-    - destination: 192.168.20.0
-      mask: 255.255.255.0
-      next_hop: 10.9.10.5
-    - destination: 192.168.30.0
-      mask: 255.255.255.0
-      next_hop: 10.9.10.5
-    - destination: 192.168.40.0
-      mask: 255.255.255.0
-      next_hop: 10.9.10.5
-    - destination: 172.16.10.0
-      mask: 255.255.255.0
-      next_hop: 10.11.10.2
-    - destination: 172.16.50.0
-      mask: 255.255.255.0
-      next_hop: 10.14.10.2
-  ipv6:
-    - destination: 2001:DB8:100:10::/64
-      next_hop: 2001:DB8:D1:10::5
-    - destination: 2001:DB8:100:20::/64
-      next_hop: 2001:DB8:D1:10::5
-    - destination: 2001:DB8:100:30::/64
-      next_hop: 2001:DB8:D1:10::5
-    - destination: 2001:DB8:100:40::/64
-      next_hop: 2001:DB8:D1:10::5
-    - destination: 2001:DB8:200:10::/64
-      next_hop: 2001:DB8:C1:10::2
-    - destination: 2001:DB8:200:50::/64
-      next_hop: 2001:DB8:C4:10::2
+routes:
+  static_routes:
+    ipv4:
+      - destination: 192.168.10.0
+        mask: 255.255.255.0
+        next_hop: 10.9.10.5
+      - destination: 192.168.20.0
+        mask: 255.255.255.0
+        next_hop: 10.9.10.5
+      - destination: 192.168.30.0
+        mask: 255.255.255.0
+        next_hop: 10.9.10.5
+      - destination: 192.168.40.0
+        mask: 255.255.255.0
+        next_hop: 10.9.10.5
+      - destination: 172.16.10.0
+        mask: 255.255.255.0
+        next_hop: 10.11.10.2
+      - destination: 172.16.50.0
+        mask: 255.255.255.0
+        next_hop: 10.14.10.2
+    ipv6:
+      - destination: 2001:DB8:100:10::/64
+        next_hop: 2001:DB8:D1:10::5
+      - destination: 2001:DB8:100:20::/64
+        next_hop: 2001:DB8:D1:10::5
+      - destination: 2001:DB8:100:30::/64
+        next_hop: 2001:DB8:D1:10::5
+      - destination: 2001:DB8:100:40::/64
+        next_hop: 2001:DB8:D1:10::5
+      - destination: 2001:DB8:200:10::/64
+        next_hop: 2001:DB8:C1:10::2
+      - destination: 2001:DB8:200:50::/64
+        next_hop: 2001:DB8:C4:10::2
+  dynamic_routes:
+    protocol:
+      - name: OSPF
+        process_id: 1
+        router_id: 1.1.1.1
+        redistribute_static: true
+        networks:
+          - ipv4: 10.9.10.0
+            wildcard: 0.0.0.255
+            area: 0
+          - ipv4: 10.11.10.0
+            wildcard: 0.0.0.255
+            area: 0
+          - ipv4: 10.14.10.0
+            wildcard: 0.0.0.255
+            area: 0
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
