@@ -48,6 +48,20 @@ interfaces:
     Serial:
       range: "Serial2/0 - 3/3"
     shutdown: true
+routes:
+  dynamic_routes:
+    protocol:
+      - name: ospf
+        process_id: 1
+        router_id: 4.4.4.4
+        redistribute_local: true
+        networks:
+          - ipv4: 10.13.10.0
+            wildcard: 0.0.0.255
+            area: 0
+          - ipv4: 10.14.10.0
+            wildcard: 0.0.0.255
+            area: 0
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
