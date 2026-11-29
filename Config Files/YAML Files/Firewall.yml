@@ -79,6 +79,19 @@ interfaces:
     Serial:
       range: "Serial2/0 - 3/3"
     shutdown: true
+routes:
+  dynamic_routes:
+    protocol:
+      - name: eigrp
+        autonomous_system: 100
+        router_id: 2.2.2.2
+        networks:
+          - ipv4: 10.15.1.0
+            wildcard: 0.0.0.255
+          - ipv4: 172.17.10.0
+            wildcard: 0.0.0.255
+          - ipv4: 172.18.10.0
+            wildcard: 0.0.0.255
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
