@@ -11,10 +11,37 @@ interfaces:
       description: Loopback management interface"
       ipv4: 
         address: 10.15.10.4
-        mask: 255.255.255.0
+        mask: 255.255.255.255
       ipv6: 
         address: 2001:DB8:C5:10::4
+        prefix: 128
+  Ethernet:
+    - name: Ethernet0/0
+      description: "Towards C1"
+      shutdown: false
+      ipv4:
+        address: 10.14.10.2
+        mask: 255.255.255.0
+      ipv6:
+        address: 2001:DB8:C4:10::2
         prefix: 64
+      ipv6_ospf:
+        enable: true
+        process_id: 1
+        area: 0
+    - name: Ethernet0/1
+      description: "Towards C3"
+      shutdown: false
+      ipv4:
+        address: 10.13.10.2
+        mask: 255.255.255.0
+      ipv6:
+        address: 2001:DB8:C3:10::2
+        prefix: 64
+      ipv6_ospf:
+        enable: true
+        process_id: 1
+        area: 0
   unused_interfaces:
     Ethernet:
       range: "Ethernet0/2 - 1/3"
