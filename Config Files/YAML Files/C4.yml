@@ -56,12 +56,18 @@ security:
       minutes: 5
       seconds: 0
   vty:
+    authentication: local
+    transport: ssh
     exec_timeout:
       minutes: 5
       seconds: 0
   login_block:
     within_seconds: 60
     block_seconds: 120
+  ssh: 
+    domain_name: cisco.com
+    rsa_key_modulus: 2048
+    version: 2
 time:
   timezone: UTC
   offset_hours: 2
