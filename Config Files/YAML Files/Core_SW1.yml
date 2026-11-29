@@ -131,6 +131,36 @@ spanning_tree:
       vlans: 10
     - role: secondary
       vlans: 50
+routes:
+  static_routes:
+    ipv4:
+      - destination: 0.0.0.0
+        mask: 0.0.0.0
+        next_hop: 10.10.10.3
+    ipv6:
+      - destination: ::/0
+        next_hop: 2001:DB8:D2:10::3
+  dynamic_routes:
+    protocol:
+      - name: eigrp
+        autonomous_system: 100
+        router_id: 1.1.1.1
+        networks:
+          - ipv4: 10.10.10.0
+            wildcard: 0.0.0.255
+          - ipv4: 10.15.1.0
+            wildcard: 0.0.0.255
+          - ipv4: 172.16.10.0
+            wildcard: 0.0.0.255
+        redistribute:
+          ospf:
+            process_id: 1
+            metric:
+              bandwidth: 10000
+              delay: 100
+              reliability: 255
+              load: 1
+              mtu: 1500
 security:
   service_password_encryption: true
   banner: "Unauthorized acccess prohibited"
