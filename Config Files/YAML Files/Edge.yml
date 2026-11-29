@@ -18,10 +18,10 @@ interfaces:
       description: "Loopback management interface"
       ipv4:
         address: 172.16.10.4
-        mask: 255.255.255.0
+        mask: 255.255.255.255
       ipv6:
         address: 2001:DB8:400:10::4
-        prefix: 64
+        prefix: 128
   Ethernet:
     - name: Ethernet0/0
       shutdown: false
@@ -32,6 +32,9 @@ interfaces:
       ipv6:
         address: 2001:DB8:300:10::2
         prefix: 64
+      ipv6_eigrp:
+        enable: true
+        autonomous_system: 100
     - name: Ethernet0/1
       shutdown: false
       description: "Towards Outside"
