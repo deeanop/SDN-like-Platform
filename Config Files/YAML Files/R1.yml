@@ -11,10 +11,10 @@ interfaces:
       description: "Loopback management interface"
       ipv4:
         address: 10.9.10.6
-        mask: 255.255.255.0
+        mask: 255.255.255.255
       ipv6: 
         address: 2001:DB8:D1:10::6
-        prefix: 64
+        prefix: 128
   Ethernet:
     - name: Ethernet0/0
       description: "From Customer Office"
@@ -136,14 +136,15 @@ interfaces:
     Serial:
       range: "Serial2/0 - 3/3
     shutdown: true
-static_routes:
-  ipv4:
-    - destination: 0.0.0.0
-      mask: 0.0.0.0
-      next_hop: 10.9.10.3
-  ipv6:
-    - destination: ::/0
-      next_hop: 2001:DB8:D1:10::3
+routes:
+  static_routes:
+    ipv4:
+      - destination: 0.0.0.0
+        mask: 0.0.0.0
+        next_hop: 10.9.10.3
+    ipv6:
+      - destination: ::/0
+        next_hop: 2001:DB8:D1:10::3
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
@@ -152,6 +153,8 @@ security:
       minutes: 5
       seconds: 0
   vty:
+    authentication: local
+    transport: ssh
     exec_timeout:
       minutes: 5
       seconds: 0
@@ -159,6 +162,10 @@ security:
     attempts: 3
     within_seconds: 60
     block_seconds: 120
+  ssh:
+    domain_name: cisco.com
+    rsa_key_modulus: 2048
+    version: 2
 time:
   timezone: UTC
   offset_hours: 2
