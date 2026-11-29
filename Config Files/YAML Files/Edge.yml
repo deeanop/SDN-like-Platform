@@ -32,18 +32,12 @@ interfaces:
       ipv6:
         address: 2001:DB8:300:10::2
         prefix: 64
-      ipv6_eigrp:
-        enable: true
-        autonomous_system: 100
     - name: Ethernet0/1
       shutdown: false
       description: "Towards Outside"
       ipv4:
         address: 10.17.80.1
         mask: 255.255.255.0
-      ipv6:
-        address: 2001:DB8:A1:80::1
-        prefix: 64
     - name: Ethernet0/2
       shutdown: false
       description: "Towards Attacker"
@@ -65,9 +59,13 @@ routes:
       - name: eigrp
         autonomous_system: 100
         router_id: 3.3.3.3
-        networks:
-          - ipv4: 172.17.0.0
-            wildcard: 0.0.0.255
+        eigrpv2:
+          networks:
+            - ipv4: 172.17.0.0
+              wildcard: 0.0.0.255
+        eigrpv3:
+          interfaces:
+            - name: Ethernet0/0
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
