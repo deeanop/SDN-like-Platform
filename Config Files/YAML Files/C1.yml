@@ -35,6 +35,24 @@ routes:
         next_hop: 2001:DB8:D1:10::5
       - destination: 2001:DB8:200:50::/64
         next_hop: 2001:DB8:C4:10::2
+dhcp:
+  ipv4:
+    - pool_name: wireless_v4
+      network: 192.168.30.0
+      mask: 255.255.255.0
+      default_router: 192.168.30.3
+      dns_server: 172.16.50.22
+      excluded_addresses:
+        - start: 192.168.30.1
+          end: 192.168.30.3
+  ipv6:
+    - pool_name: wireless_v6
+      network: 2001:DB8:100:30::/64
+      default_router: 2001:DB8:100:30::3
+      dns_server: 2001:DB8:200:50::22
+      excluded_addresses:
+        - start: 2001:DB8:100:30::1
+          end: 2001:DB8:100:30::3
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
