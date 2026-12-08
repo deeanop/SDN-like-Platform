@@ -5,28 +5,13 @@ device:
   management_ipv6: 2001:DB8:200:10::5
   username: admin
 vlans:
-  - id: 10
-    name: Management
   - id: 50
     name: Servers
   - id: 90
     name: Unused
   - id: 100
     name: Native
-ipv6_unicast_routing: true
-default_gateway: 172.16.10.3
 interfaces:
-  SVIs:
-    - name: "vlan 10"
-      shutdown: false
-      ipv4:
-        address: 172.16.10.5
-        mask: 255.255.255.0
-      ipv6:
-        address: 2001:DB8:200:10::5
-        prefix: 64
-    - name: "vlan 1"
-      shutdown: true
   access:
     - name: Ethernet0/0
       vlan: 50
@@ -61,7 +46,6 @@ interfaces:
     vlan: 90
     shutdown: true
 spanning_tree:
-  mode: rapid-pvst
   access_ports:
     portfast: true
     bpduguard: true
@@ -73,8 +57,6 @@ security:
       minutes: 5
       seconds: 0
   vty:
-    authentication: local
-    transport: ssh
     exec_timeout:
       minutes: 5
       seconds: 0
@@ -86,10 +68,6 @@ security:
     port_security:
       enabled: true
       violation: shutdown
-  ssh:
-    domain_name: cisco.com
-    rsa_key_modulus: 2048
-    version: 2
 time:
   timezone: UTC
   offset_hours: 2
