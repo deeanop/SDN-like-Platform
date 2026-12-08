@@ -1,5 +1,5 @@
 C4#show startup-config
-Using 2322 out of 524288 bytes
+Using 2419 out of 524288 bytes
 !
 version 17.12
 service timestamps debug datetime msec
@@ -80,6 +80,10 @@ username admin secret 9 $9$1rQYVHAtOWsDFU$ny1jGiRrQwGBHDPNGpW3wDJ15Dtf5PkNZ.M2C0
 !         
 !         
 !         
+!         
+interface Loopback1
+ ip address 10.15.10.4 255.255.255.255
+ ipv6 address 2001:DB8:C5:10::4/128
 !         
 interface Ethernet0/0
  ip address 10.14.10.2 255.255.255.0
