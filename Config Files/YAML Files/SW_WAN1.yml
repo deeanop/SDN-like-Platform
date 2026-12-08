@@ -5,23 +5,9 @@ device:
   management_ipv6: 2001:DB8:D1:10::4
   username: admin
 vlans:
-  - id: 10
-    name: Management
   - id: 90
     name: Unused
-ipv6_unicast_routing: true
 interfaces:
-  SVIs:
-    - name: "vlan 10"
-      shutdown: false
-      ipv4:
-        address: 10.9.10.4
-        mask: 255.255.255.0
-      ipv6:
-        address: 2001:DB8:D1:10::4
-        prefix: 64
-    - name: "vlan 1"
-      shutdown: true
   unused_interfaces:
     range: "Ethernet0/3 - 3/3"
     switchport_mode: access
@@ -34,8 +20,6 @@ security:
       minutes: 5
       seconds: 0
   vty:
-    authentication: local
-    transport: ssh
     exec_timeout:
       minutes: 5
       seconds: 0
@@ -43,10 +27,6 @@ security:
     attempts: 3
     within_seconds: 60
     block_seconds: 120
-  ssh:
-    domain_name: cisco.com
-    rsa_key_modulus: 2048
-    version: 2
 time:
   timezone: UTC
   offset_hours: 2
