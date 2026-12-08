@@ -168,7 +168,7 @@ ip forward-protocol nd
 !         
 ip http server
 ip http secure-server
-ip route 172.16.10.0 255.255.255.0 10.10.10.1
+ip route 172.16.10.0 255.255.255.0 10.10.10.5
 ip route 192.168.10.0 255.255.255.0 10.12.10.1
 ip ssh bulk-mode 131072
 !         
