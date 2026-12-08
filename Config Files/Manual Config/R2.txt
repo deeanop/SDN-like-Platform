@@ -1,5 +1,5 @@
 R2#show startup-config
-Using 2538 out of 524288 bytes
+Using 2634 out of 524288 bytes
 !
 version 17.12
 service timestamps debug datetime msec
@@ -80,6 +80,10 @@ username admin secret 9 $9$Dmo5kVsLGHS4P.$zs8l3bir2tT5UUaJZNBl2BjFc/rLaQll3jW8e0
 !         
 !         
 !         
+!         
+interface Loopback1
+ ip address 10.9.11.7 255.255.255.255
+ ipv6 address 2001:DB8:D1:11::7/128
 !         
 interface Ethernet0/0
  no ip address
@@ -195,4 +199,4 @@ line vty 0 4
 !         
 !         
 !         
-end   
+end      
