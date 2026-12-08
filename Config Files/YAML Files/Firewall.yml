@@ -2,57 +2,10 @@ device:
   hostname: Firewall
   device_type: cisco_ios
   username: admin
-  management_ipv4: 172.17.10.3
-  management_ipv6: 2001:DB8:300:10::3
-management:
-  ipv4:
-    address: 172.17.10.3
-    mask: 255.255.255.0
-  ipv6:
-    address: 2001:DB8:300:10::3
-    prefix: 64
-ipv6_unicast_routing: true
+  management_ipv4: 172.17.11.3
+  management_ipv6: 2001:DB8:300:11::3
 interfaces:
-  loopbacks:
-    - name: Loopback0
-      description: "Loopback management interface"
-      ipv4:
-        address: 172.16.10.3
-        mask: 255.255.255.255
-      ipv6:
-        address: 2001:DB8:400:10::3
-        prefix: 128
-  Ethernet:
-    - name: Ethernet0/0
-      shutdown: false
-      description: "Towards Transitory"
-      ipv4:
-        address: 10.15.1.1
-        mask: 255.255.255.0
-      ipv6:
-        address: 2001:DB8:DD:1::1
-        prefix: 64
-    - name: Ethernet0/1
-      shutdown: false
-      description: "Towards Outside"
-      ipv4:
-        address: 172.17.10.1
-        mask: 255.255.255.0
-      ipv6:
-        address: 2001:DB8:300:10::1
-        prefix: 64
-    - name: Ethernet0/2
-      shutdown: false
-      description: "Towards DMZ"
   subinterfaces:
-    - name: Ethernet0/2.10
-      vlan_id: 10
-      ipv4:
-        address: 172.18.10.1
-        mask: 255.255.255.0
-      ipv6:
-        address: 2001:DB8:400:10::1
-        prefix: 64
     - name: Ethernet0/2.60
       vlan_id: 60
       ipv4:
@@ -75,17 +28,10 @@ routes:
         router_id: 2.2.2.2
         eigrpv2:
           networks:
-            - ipv4: 10.15.1.0
-              wildcard: 0.0.0.255
-            - ipv4: 172.17.10.0
-              wildcard: 0.0.0.255
-            - ipv4: 172.18.10.0
+            - ipv4: 172.18.60.0
               wildcard: 0.0.0.255
         eigrpv3:
           interfaces:
-            - name: Ethernet0/0
-            - name: Ethernet0/1
-            - name: Ethernet0/2.10
             - name: Ethernet0/2.60
 security:
   service_password_encryption: true
