@@ -42,8 +42,6 @@ security:
       minutes: 5
       seconds: 0
   vty:
-    authentication: local
-    transport: ssh
     exec_timeout:
       minutes: 5
       seconds: 0
