@@ -156,7 +156,8 @@ interface Serial3/3
 !         
 !         
 router eigrp 100
- network 172.17.0.0 0.0.0.255
+ network 172.17.10.0 0.0.0.255
+ network 10.15.1.0 0.0.0.255
  eigrp router-id 3.3.3.3
 !         
 ip forward-protocol nd
