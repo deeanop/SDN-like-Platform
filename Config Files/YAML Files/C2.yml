@@ -4,7 +4,6 @@ device:
   management_ipv4: 10.15.10.2
   management_ipv6: 2001:DB8:C5:10::2
   username: admin
-ipv6_unicast_routing: true
 interfaces:
   unused_interfaces:
     Ethernet:
