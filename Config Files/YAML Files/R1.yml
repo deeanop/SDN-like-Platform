@@ -1,69 +1,12 @@
 device:
   hostname: R1
   device_type: cisco_ios
-  management_ipv4: 10.9.10.6
-  management_ipv6: 2001:DB8:D1:10::6
+  management_ipv4: 10.9.11.6
+  management_ipv6: 2001:DB8:D1:11::6
   username: admin
 ipv6_unicast_routing: true
 interfaces:
-  loopbacks:
-    - name: "Loopback0"
-      description: "Loopback management interface"
-      ipv4:
-        address: 10.9.10.6
-        mask: 255.255.255.255
-      ipv6: 
-        address: 2001:DB8:D1:10::6
-        prefix: 128
-  Ethernet:
-    - name: Ethernet0/0
-      description: "From Customer Office"
-      shutdown: false
-    - name: Ethernet0/1
-      description: "Towards WAN1"
-      shutdown: false
-      ipv4:
-        address: 10.9.10.1
-        mask: 255.255.255.0
-      ipv6:
-        address: 2001:DB8:D1:10::1
-        prefix: 64
-      standby:
-        version: 2
-        groups:
-          - id: 10
-            ipv4: 10.9.10.5
-            ipv6: None
-            priority: 120
-            preempt: true
-          - id: 11
-            ipv4: None
-            ipv6: 2001:DB8:D1:10::5
-            priority: 120
-            preempt: true
   subinterfaces:
-    - name: Ethernet0/0.10
-      vlan_id: 10
-      description: Management
-      ipv4:
-        address: 192.168.10.1
-        mask: 255.255.255.0
-      ipv6:
-        address: 2001:DB8:100:10::1
-        prefix: 64
-      standby:
-        version: 2
-        groups:
-          - id: 10
-            ipv4: 192.168.10.3
-            ipv6: None
-            priority: 120
-            preempt: true
-          - id: 11
-            ipv4: None
-            ipv6: 2001:DB8:100:10::3
-            priority: 120
-            preempt: true
     - name: Ethernet0/0.20
       vlan_id: 20
       description: Customer
@@ -136,15 +79,6 @@ interfaces:
     Serial:
       range: "Serial2/0 - 3/3
     shutdown: true
-routes:
-  static_routes:
-    ipv4:
-      - destination: 0.0.0.0
-        mask: 0.0.0.0
-        next_hop: 10.9.10.3
-    ipv6:
-      - destination: ::/0
-        next_hop: 2001:DB8:D1:10::3
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
@@ -153,8 +87,6 @@ security:
       minutes: 5
       seconds: 0
   vty:
-    authentication: local
-    transport: ssh
     exec_timeout:
       minutes: 5
       seconds: 0
@@ -162,10 +94,6 @@ security:
     attempts: 3
     within_seconds: 60
     block_seconds: 120
-  ssh:
-    domain_name: cisco.com
-    rsa_key_modulus: 2048
-    version: 2
 time:
   timezone: UTC
   offset_hours: 2
