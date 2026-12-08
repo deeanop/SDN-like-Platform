@@ -1,5 +1,5 @@
 Firewall#show startup-config
-Using 2488 out of 10240 bytes
+Using 2587 out of 524288 bytes
 !
 version 17.12
 service timestamps debug datetime msec
@@ -81,6 +81,10 @@ username admin secret 9 $9$Cc9LNCyRuxhLck$HhLfVTyYyzpUbO0uxjjC0F6uDvT.q8GhtF/vei
 !         
 !         
 !         
+interface Loopback1
+ ip address 172.17.11.3 255.255.255.255
+ ipv6 address 2001:DB8:300:11::3/128
+!         
 interface Ethernet0/0
  ip address 10.15.1.1 255.255.255.0
  ipv6 address 2001:DB8:DD:1::1/64
@@ -95,12 +99,10 @@ interface Ethernet0/2
  no ip address
 !         
 interface Ethernet0/2.10
- 
  encapsulation dot1Q 10
  ip address 172.18.10.1 255.255.255.0
  ipv6 address 2001:DB8:400:10::1/64
  ipv6 eigrp 100
-
 !         
 interface Ethernet0/3
  no ip address
@@ -198,4 +200,4 @@ line vty 0 4
 !         
 !         
 !         
-end   
+end     
