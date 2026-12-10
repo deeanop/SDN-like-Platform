@@ -35,9 +35,12 @@ interfaces:
       ipv4:
         address: 192.168.30.1
         mask: 255.255.255.0
+        helper_address: 10.15.10.1
       ipv6:
         address: 2001:DB8:100:30::1
         prefix: 64
+        dhcp_relay_destination: 2001:DB8:C5:10::1
+        nd_other_config_flag: true
       standby:
         version: 2
         groups:
