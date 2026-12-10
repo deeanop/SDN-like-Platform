@@ -53,6 +53,63 @@ def test_connection(device_config, ssh_password):
         if connection is not None:
             connection.disconnect()
 
+def configure_vlans(config):
+    commands = list()
+    for vlan in config.get("vlans", []):
+        commands.extend([
+            f"vlan {vlan['id']}",
+            f"name {vlan['name']}"
+        ])
+    return commands
+
+def configure_access_interfaces(config):
+    commands = list()
+    access_interfaces = config.get("interfaces", {}).get("access", [])
+    for interface in access_interfaces:
+        commands.extend([
+            f"interface {interface['name']}",
+            "switchport mode access"
+            f"switchport access vlan {interface['vlan']}"
+        ])
+        port_security = interface.get("port_security", {})
+        if port_security.get('enabled', 'true'):
+            commands.append("switchport port-security")
+            maximum = port_security.get('maximum')
+            if maximum:
+                commands.append("switchport port-security maximum {maximum}")
+            violation = port_security.get('violation')
+            if violation:
+                commands.append("switchport port-security violation {violation}")
+            mode = port_security.get("mode")
+            if mode == "sticky":
+                commands.append("switchport port-security mac-address sticky")
+            elif mode == "static":
+                mac_address = interface.get("mac_address")
+                if not mac_address:
+                    raise ValueError(
+                        f"Missing MAC address for static port security on {interface["name"]}."
+                    )
+                commands.append("switchport port-security mac-address {mac_address}")
+        if interface.get("ip_source_guard", 'true'):
+            commands.append("ip verify source")
+    return commands
+
+def configure_trunk_interfaces(config):
+    commands = list()
+    trunk_interfaces = config.get("interfaces", {}).get("trunk", [])
+    for interface in trunk_interfaces:
+        commands.extend([
+            f"interface {interface['name']}",
+            "switchport trunk encapsulation dot1q",
+            "switchport mode trunk"
+        ])
+        allowed_vlans = interface.get("allowed_vlans")
+        if allowed_vlans:
+            vlan_list = ",".join(map(str, allowed_vlans))
+            commands.append(f"switchport trunk allowed vlan {vlan_list}")
+        native_vlan = interface.get('native_vlan')
+        if native_vlan:
+            commands.append(f"switchport trunk native vlan {native_vlan}")
 def main():
     devices = load_devices(CONFIG_DIR)
     ssh_password = getpass("SSH Password: ")
