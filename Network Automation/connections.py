@@ -110,6 +110,7 @@ def configure_trunk_interfaces(config):
         native_vlan = interface.get('native_vlan')
         if native_vlan:
             commands.append(f"switchport trunk native vlan {native_vlan}")
+    return commands
 def main():
     devices = load_devices(CONFIG_DIR)
     ssh_password = getpass("SSH Password: ")
