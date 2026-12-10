@@ -60,6 +60,3 @@ def main():
         device_config = entry["config"]["device"]
         test_connection(device_config = device_config, ssh_password = ssh_password)
 
-if __name__ == "__main__":
-    main()
-

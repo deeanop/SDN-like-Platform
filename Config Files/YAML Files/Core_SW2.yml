@@ -26,11 +26,11 @@ interfaces:
         groups:
           - id: 50
             ipv4: 172.16.50.3
-            ipv6: None
+            ipv6: null
             priority: 160
             preempt: true
           - id: 51
-            ipv4: None
+            ipv4: null
             ipv6: 2001:DB8:200:50::3
             priority: 160
             preempt: true
@@ -49,11 +49,11 @@ interfaces:
         groups:
           - id: 10
             ipv4: 10.10.10.5
-            ipv6: None
+            ipv6: null
             priority: 110
             preempt: false
           - id: 11
-            ipv4: None
+            ipv4: null
             ipv6: 2001:DB8:D2:10::5
             priority: 110
             preempt: false

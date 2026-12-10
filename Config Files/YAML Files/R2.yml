@@ -21,11 +21,11 @@ interfaces:
         groups:
           - id: 20
             ipv4: 192.168.20.3
-            ipv6: None
+            ipv6: null
             priority: 130
             preempt: true
           - id: 21
-            ipv4: None
+            ipv4: null
             ipv6: 2001:DB8:100:20::3
             priority: 130
             preempt: true
@@ -43,11 +43,11 @@ interfaces:
         groups:
           - id: 30
             ipv4: 192.168.30.3
-            ipv6: None
+            ipv6: null
             priority: 130
             preempt: false
           - id: 31
-            ipv4: None
+            ipv4: null
             ipv6: 2001:DB8:100:30::3
             priority: 130
             preempt: false
@@ -65,11 +65,11 @@ interfaces:
         groups:
           - id: 40
             ipv4: 192.168.40.3
-            ipv6: None
+            ipv6: null
             priority: 150
             preempt: true
           - id: 41
-            ipv4: None
+            ipv4: null
             ipv6: 2001:DB8:100:40::3
             priority: 150
             preempt: true
