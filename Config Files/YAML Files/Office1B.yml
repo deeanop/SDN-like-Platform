@@ -57,9 +57,10 @@ interfaces:
       dhcp_snooping_trust: true
       dynamic_arp_inspection_trust: true
   unused_interfaces:
-    range: "Ethernet1/1 - 3/3"
     vlan: 90
     shutdown: true
+    Ethernet:
+      range: "Ethernet1/1 - 3/3"
 spanning_tree:
   access_ports:
     portfast: true
