@@ -58,9 +58,10 @@ interfaces:
       allowed_vlans: [10,20,30,40,100]
       native_vlan: 100
   unused_interfaces:
-    range: "Ethernet2/0 - 3/3"
     vlan: 90
     shutdown: true
+    Ethernet:
+      range: "Ethernet2/0 - 3/3"
 spanning_tree:
 security:
   service_password_encryption: true
