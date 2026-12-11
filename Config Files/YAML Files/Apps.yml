@@ -34,7 +34,7 @@ interfaces:
     vlan: 90
     shutdown: true
     Ethernet:
-      range: "1/0 - 3/3"
+      range: "Ethernet1/0 - 3/3"
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
