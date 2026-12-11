@@ -74,11 +74,11 @@ interfaces:
             priority: 150
             preempt: true
   unused_interfaces:
+    shutdown: true
     Ethernet:
       range: "Ethernet0/2 - 1/3"
     Serial:
       range: "Serial2/0 - 3/3"
-    shutdown: true
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
