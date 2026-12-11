@@ -35,9 +35,10 @@ interfaces:
       allowed_vlans: [10,20,30,40,100]
       native_vlan: 100
   unused_interfaces:
-    range: "Ethernet1/0 - 3/3"
     vlan: 90
     shutdown: true
+    Ethernet:
+      range: "Ethernet1/0 - 3/3"
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
