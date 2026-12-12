@@ -9,7 +9,7 @@ vlans:
     name: Unused
 interfaces:
   unused_interfaces:
-    switchport_mode: access
+    vlan: 90
     shutdown: true
     Ethernet:
       range: "Ethernet0/3 - 3/3"
