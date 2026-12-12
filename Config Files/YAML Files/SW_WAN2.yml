@@ -9,9 +9,10 @@ vlans:
     name: Unused
 interfaces:
   unused_interfaces:
-    range: "Ethernet0/3 - 3/3"
-    switchport_mode: access
+    vlan: 90
     shutdown: true
+    Ethernet:
+      range: "Ethernet0/3 - 3/3"
 security:
   service_password_encryption: true
   banner: "Unauthorized access prohibited"
