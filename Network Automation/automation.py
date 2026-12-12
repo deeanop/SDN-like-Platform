@@ -211,6 +211,81 @@ def configure_spanning_tree(config):
             commands.append(f"spanning-tree vlan {vlan_list} role {role}")
     return commands
 
+def configure_layer2_security(config):
+    commands = list()
+    security = config.get("security", {}).get("layer_2", {})
+    dhcp = security.get("dhcp_snooping", {})
+    if dhcp:
+        commands.append("ip dhcp snooping")
+        vlans = dhcp.get("vlans", [])
+        if vlans:
+            vlan_list = ",".join(str(vlan) for vlan in vlans)
+            commands.append(f"ip dhcp snooping vlan {vlan_list}")
+    dai = security.get("dynamic_arp_inspection", {})
+    if dai:
+        vlans = dai.get("vlans", [])
+        if vlans:
+            vlan_list = ",".join(str(vlan) for vlan in vlans)
+            commands.append(f"ip arp inspection {vlan_list}")
+    trunk_interfaces = config.get("interfaces", {}).get("trink", [])
+    for interface in trunk_interfaces:
+        interface_name = interface['name']
+        interface_commands = []
+        if interface.get("dhcp_snooping_trust", "false"):
+            interface_commands.append("ip dhcp snooping trunst")
+        if interface.get("dynamic_arp_inspection_trust", "false"):
+            interface_commands.append("ip arp inspection trust")
+        if interface_commands:
+            commands.append(f"interface {interface_name}")
+            commands.extend(interface_commands)
+    return commands
+
+def configure_ip_source_bindings(config):
+    commands = list()
+    access_interfaces = config.get("interfaces", {}).get("access", [])
+    for interface in access_interfaces:
+        mac_address = interface.get("mac_address")
+        ipv4_address = interface.get("ipv4_address")
+        vlan = interface["vlan"]
+        interface_name = interface["name"]
+        commands.append(f"ip source binding {mac_address} vlan {vlan} {ipv4_address} interface {interface_name}")
+    return commands
+
+def configure_etherchannels(config):
+    commands = list()
+    etherchannels = config.get("etherchannels", [])
+    for channel in etherchannels:
+        group = channel["group"]
+        protocol = channel["protocol"]
+        mode = channel["mode"]
+        interfaces = channel["interfaces"]
+        if protocol == "lacp":
+            valid_modes = ["active", "passive"]
+        elif protocol == "pagp":
+            valid_modes = ["desirable", "auto"]
+        else:
+            raise ValueError(f"Unknown etherchannel protocol: {protocol}.")
+        if mode not in valid_modes:
+            raise ValueError(f"{mode} is not valid for the {protocol} protocol.")
+        for interface in interfaces:
+            commands.extend([
+                f"interface {interface}",
+                f"channel-group {group} mode {mode}",
+                "no shutdown"
+            ])
+        commands.append(f"interface port-channel {group}")
+        interface_type = channel.get("type", "trunk")
+        if interface_type:
+            commands.append("switchport mode trunk")
+            allowed_vlans = channel.get("allowed_vlans", [])
+            if allowed_vlans:
+                vlan_list = ",".join(str(vlan) for vlan in allowed_vlans)
+                commands.append(f"switchport trunk allowed vlan {vlan_list}")
+            native_vlan = channel.get("native_vlan")
+            if native_vlan is not None:
+                commands.append(f"switchport trunk native vlan {native_vlan}")
+    return commands
+
 def generate_configuration(config):
     commands = list()
     configuration_functions = [
@@ -220,7 +295,10 @@ def generate_configuration(config):
         configure_unused_interfaces,
         configure_security,
         configure_time,
-        configure_spanning_tree
+        configure_spanning_tree,
+        configure_layer2_security,
+        configure_ip_source_bindings,
+        configure_etherchannels
     ]
     for function in configuration_functions:
         commands.extend(function(config))
