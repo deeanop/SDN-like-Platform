@@ -484,6 +484,40 @@ def configure_dhcp(config):
             commands.append(f"dns-server {dns_server}")
     return commands
 
+def configure_eigrp(config):
+    commands = list()
+    routes = config.get("routes", {})
+    if not routes:
+        return commands
+    else:
+        dynamic_routes = routes.get("dynamic_routes", {})
+        if not dynamic_routes:
+            return commands
+    protocols = routes.get("dynamic_routes", {}).get("protocol", [])
+    for protocol in protocols:
+        if protocol.get("name") != "eigrp":
+            continue
+        autonomous_system = protocol.get("autonomous_system")
+        router_id = protocol.get("router_id")
+        commands.append(f"router eigrp {autonomous_system}")
+        if router_id:
+            commands.append(f"eigrp router-id {router_id}")
+        networks = protocol.get("eigrpv2", {}).get("networks", [])
+        for network in networks:
+            ipv4_address = network.get("ipv4")
+            wildcard = network.get("wildcard")
+            if ipv4_address and wildcard:
+                commands.append(f"network {ipv4_address} {wildcard}")
+        ipv6_interfaces = protocol.get("eigrpv3", {}).get("interfaces", [])
+        for interface in ipv6_interfaces:
+            name = interface.get("name")
+            if name:
+                commands.extend([
+                    f"interface {name}",
+                    f"ipv6 eigrp {autonomous_system}"
+                ])
+    return commands
+
 def generate_configuration(config):
     commands = list()
     configuration_functions = [
@@ -503,6 +537,10 @@ def generate_configuration(config):
         configure_static_routes,
         configure_dhcp
     ]
+    commands.extend([
+        "enable",
+        "configure terminal"
+        ])
     for function in configuration_functions:
         commands.extend(function(config))
     return commands
