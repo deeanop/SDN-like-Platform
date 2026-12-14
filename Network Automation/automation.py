@@ -83,18 +83,18 @@ def configure_access_interfaces(config):
     for interface in access_interfaces:
         commands.extend([
             f"interface {interface['name']}",
-            "switchport mode access"
+            "switchport mode access",
             f"switchport access vlan {interface['vlan']}"
         ])
         port_security = interface.get("port_security", {})
-        if port_security.get('enabled', 'true'):
+        if port_security.get('enabled', True):
             commands.append("switchport port-security")
             maximum = port_security.get('maximum')
             if maximum:
-                commands.append("switchport port-security maximum {maximum}")
+                commands.append(f"switchport port-security maximum {maximum}")
             violation = port_security.get('violation')
             if violation:
-                commands.append("switchport port-security violation {violation}")
+                commands.append(f"switchport port-security violation {violation}")
             mode = port_security.get("mode")
             if mode == "sticky":
                 commands.append("switchport port-security mac-address sticky")
@@ -104,8 +104,8 @@ def configure_access_interfaces(config):
                     raise ValueError(
                         f"Missing MAC address for static port security on {interface['name']}."
                     )
-                commands.append("switchport port-security mac-address {mac_address}")
-        if interface.get("ip_source_guard", 'true'):
+                commands.append(f"switchport port-security mac-address {mac_address}")
+        if interface.get("ip_source_guard", True):
             commands.append("ip verify source")
     return commands
 
@@ -125,9 +125,9 @@ def configure_trunk_interfaces(config):
         native_vlan = interface.get('native_vlan')
         if native_vlan:
             commands.append(f"switchport trunk native vlan {native_vlan}")
-        if interface.get('dynamic_arp_inspection_trust', 'true'):
+        if interface.get('dynamic_arp_inspection_trust', True):
             commands.append("ip arp inspection trust")
-        if interface.get('dhcp_snooping_trust', 'true'):
+        if interface.get('dhcp_snooping_trust', True):
             commands.append("ip dhcp snooping trust")
     return commands
 
@@ -136,26 +136,36 @@ def configure_unused_interfaces(config):
     unused = config.get("interfaces", {}).get("unused_interfaces", {})
     if not unused:
         return commands
-    unused_vlan = unused.get("vlan")
     shutdown = unused.get("shutdown")
-    for interface_type in ["Ethernet", "Serial"]:
-        interface_data = unused.get(interface_type)
+    serial = unused.get("Serial")
+    if serial:
+        for interface_type in ["Ethernet", "Serial"]:
+            interface_data = unused.get(interface_type)
+            if interface_data:
+                interface_range = interface_data.get("range")
+                if interface_range:
+                    commands.append(f"interface range {interface_range}")
+                    if shutdown:
+                        commands.append("shutdown")
+    else:
+        unused_vlan = unused.get("vlan")
+        interface_data = unused.get("Ethernet")
         if interface_data:
-            interface_range = interface_data.get("range")
-            if interface_range:
-                commands.extend([
-                    f"interface range {interface_range}",
-                    "switchport mode access",
-                    f"switchport access vlan {unused_vlan}"
-                ])
-                if shutdown:
-                    commands.append("shutdown")
+                        interface_range = interface_data.get("range")
+                        if interface_range:
+                            commands.extend([
+                                f"interface range {interface_range}",
+                                "switchport mode access",
+                                f"switchport access vlan {unused_vlan}"
+                            ])
+                            if shutdown:
+                                commands.append("shutdown")
     return commands
 
 def configure_security(config):
     commands = list()
     security = config.get("security", {})
-    if security.get("service_password_encryption", "true"):
+    if security.get("service_password_encryption", True):
         commands.append("service password-encryption")
     banner = security.get("banner")
     if banner:
@@ -180,10 +190,10 @@ def configure_time(config):
     offset = time_config.get("offset_hours")
     if timezone is not None and offset is not None:
         commands.append(f"clock timezone {timezone} {offset}")
-    ntp_ipv4 = timezone.get("ntp_server_ipv4")
+    ntp_ipv4 = time_config.get("ntp_server_ipv4")
     if ntp_ipv4:
         commands.append(f"ntp server {ntp_ipv4}")
-    ntp_ipv6 = timezone.get("ntp_Server_ipv6")
+    ntp_ipv6 = time_config.get("ntp_Server_ipv6")
     if ntp_ipv6:
         commands.append(f"ntp server {ntp_ipv6}")
     return commands
@@ -199,7 +209,7 @@ def configure_spanning_tree(config):
         if access_ports.get("portfast"):
             commands.append("spanning-tree portfast default")
         if access_ports.get("bpduguard"):
-            commands.append("spanning_tree portfast bpduguard default")
+            commands.append("spanning-tree portfast bpduguard default")
     roots = spanning_tree.get("root", [])
     if roots:
         for root in roots:
@@ -208,7 +218,7 @@ def configure_spanning_tree(config):
             if isinstance(vlans, int):
                 vlans = [vlans]
             vlan_list = ",".join(map(str, vlans))
-            commands.append(f"spanning-tree vlan {vlan_list} role {role}")
+            commands.append(f"spanning-tree vlan {vlan_list} root {role}")
     return commands
 
 def configure_layer2_security(config):
@@ -226,14 +236,14 @@ def configure_layer2_security(config):
         vlans = dai.get("vlans", [])
         if vlans:
             vlan_list = ",".join(str(vlan) for vlan in vlans)
-            commands.append(f"ip arp inspection {vlan_list}")
-    trunk_interfaces = config.get("interfaces", {}).get("trink", [])
+            commands.append(f"ip arp inspection vlan {vlan_list}")
+    trunk_interfaces = config.get("interfaces", {}).get("trunk", [])
     for interface in trunk_interfaces:
         interface_name = interface['name']
         interface_commands = []
-        if interface.get("dhcp_snooping_trust", "false"):
-            interface_commands.append("ip dhcp snooping trunst")
-        if interface.get("dynamic_arp_inspection_trust", "false"):
+        if interface.get("dhcp_snooping_trust", False):
+            interface_commands.append("ip dhcp snooping trust")
+        if interface.get("dynamic_arp_inspection_trust", False):
             interface_commands.append("ip arp inspection trust")
         if interface_commands:
             commands.append(f"interface {interface_name}")
@@ -253,7 +263,7 @@ def configure_ip_source_bindings(config):
 
 def configure_etherchannels(config):
     commands = list()
-    etherchannels = config.get("etherchannels", [])
+    etherchannels = config.get("interfaces", {}).get("etherchannels", [])
     for channel in etherchannels:
         group = channel["group"]
         protocol = channel["protocol"]
@@ -286,6 +296,45 @@ def configure_etherchannels(config):
                 commands.append(f"switchport trunk native vlan {native_vlan}")
     return commands
 
+def configure_svis(config):
+    commands = list()
+    svis = config.get("interfaces", {}).get("SVIs", [])
+    if not svis:
+        return commands
+    for svi in svis:
+        name = svi["name"]
+        ipv4_address = svi["ipv4"].get("address")
+        ipv4_mask = svi["ipv4"].get("mask")
+        ipv6_address = svi["ipv6"].get("address")
+        prefix = svi["ipv6"].get("prefix")
+        commands.append(f"interface {name}")
+        if ipv4_address and ipv4_mask:
+            commands.append(f"ip address {ipv4_address} {ipv4_mask}")
+        if ipv6_address and prefix:
+            commands.append(f"ipv6 address {ipv6_address}/{prefix}")
+        if not svi["shutdown"]:
+            commands.append("no shutdown")
+        standby = svi.get("standby")
+        if standby:
+            standby_version = svi["standby"].get("version")
+            commands.append(f"standby version {standby_version}")
+            groups = svi["standby"].get("groups", [])
+            for group in groups:
+                group_id = group["id"]
+                ipv4 = group.get("ipv4")
+                ipv6 = group.get("ipv6")
+                priority = group.get("priority")
+                preempt = group.get("preempt")
+                if ipv4:
+                    commands.append(f"standby {group_id} ip {ipv4}")
+                if ipv6:
+                    commands.append(f"standby {group_id} ipv6 {ipv6}/{prefix}")
+                if priority is not None:
+                    commands.append(f"standby {group_id} priority {priority}")
+                if preempt:
+                    commands.append(f"standby {group_id} preempt")
+    return commands
+
 def generate_configuration(config):
     commands = list()
     configuration_functions = [
@@ -298,7 +347,8 @@ def generate_configuration(config):
         configure_spanning_tree,
         configure_layer2_security,
         configure_ip_source_bindings,
-        configure_etherchannels
+        configure_etherchannels,
+        configure_svis
     ]
     for function in configuration_functions:
         commands.extend(function(config))
