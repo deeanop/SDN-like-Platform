@@ -449,7 +449,40 @@ def configure_static_routes(config):
     return commands
 
 def configure_dhcp(config):
-    pass
+    commands = list()
+    dhcp = config.get("dhcp", {})
+    if not dhcp:
+        return commands
+    dhcpv4 = dhcp.get("ipv4", [])
+    for pool in dhcpv4:
+        excluded_addresses = pool.get("excluded_addresses", [])
+        for address_range in excluded_addresses:
+            start = address_range.get("start")
+            end = address_range.get("end")
+            if start and end:
+                commands.append(f"ip dhcp excluded-address {start} {end}")
+        pool_name = pool.get("pool_name")
+        commands.append(f"ip dhcp pool {pool_name}")
+        network = pool.get("network")
+        mask = pool.get("mask")
+        default_router = pool.get("default_router")
+        dns_server = pool.get("dns_server")
+        commands.extend([
+            f"network {network} {mask}",
+            f"default-router {default_router}",
+            f"dns-server {dns_server}"
+        ])
+    dhcpv6 = dhcp.get("ipv6", [])
+    for pool in dhcpv6:
+        pool_name = pool.get("pool_name")
+        commands.append(f"ipv6 dhcp pool {pool_name}")
+        network = pool.get("network")
+        dns_server = pool.get("dns_server")
+        if network:
+            commands.append(f"address prefix {network}")
+        if dns_server:
+            commands.append(f"dns-server {dns_server}")
+    return commands
 
 def generate_configuration(config):
     commands = list()
