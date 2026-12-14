@@ -537,10 +537,6 @@ def generate_configuration(config):
         configure_static_routes,
         configure_dhcp
     ]
-    commands.extend([
-        "enable",
-        "configure terminal"
-        ])
     for function in configuration_functions:
         commands.extend(function(config))
     return commands
