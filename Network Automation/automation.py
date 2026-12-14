@@ -431,13 +431,22 @@ def configure_subinterfaces(config):
     return commands
 
 def configure_static_routes(config):
-    pass
-
-def configure_ospf(config):
-    pass
-
-def configure_eigrp(config):
-    pass
+    commands = list()
+    routes = config.get("routes")
+    if not routes:
+        return commands
+    ipv4_static_routes = routes.get("static_routes", {}).get("ipv4", [])
+    for route in ipv4_static_routes:
+        destination = route["destination"]
+        mask = route["mask"]
+        next_hop = route["next_hop"]
+        commands.append(f"ip route {destination} {mask} {next_hop}")
+    ipv6_static_routes = routes.get("static_routes", {}).get("ipv6", [])
+    for route in ipv6_static_routes:
+        destination = route["destination"]
+        next_hop = route["next_hop"]
+        commands.append(f"ipv6 route {destination} {next_hop}")
+    return commands
 
 def configure_dhcp(config):
     pass
@@ -459,8 +468,6 @@ def generate_configuration(config):
         configure_no_switchport_interfaces,
         configure_subinterfaces,
         configure_static_routes,
-        configure_ospf,
-        configure_eigrp,
         configure_dhcp
     ]
     for function in configuration_functions:
