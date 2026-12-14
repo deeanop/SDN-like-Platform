@@ -316,9 +316,51 @@ def configure_svis(config):
             commands.append("no shutdown")
         standby = svi.get("standby")
         if standby:
-            standby_version = svi["standby"].get("version")
+            standby_version = standby.get("version")
             commands.append(f"standby version {standby_version}")
-            groups = svi["standby"].get("groups", [])
+            groups = standby.get("groups", [])
+            for group in groups:
+                group_id = group["id"]
+                ipv4 = group.get("ipv4")
+                ipv6 = group.get("ipv6")
+                priority = group.get("priority")
+                preempt = group.get("preempt")
+                if ipv4:
+                    commands.append(f"standby {group_id} ip {ipv4}")
+                if ipv6:
+                    commands.append(f"standby {group_id} ipv6 {ipv6}/{prefix}")
+                if priority is not None:
+                    commands.append(f"standby {group_id} priority {priority}")
+                if preempt:
+                    commands.append(f"standby {group_id} preempt")
+    return commands
+
+def configure_no_switchport_interfaces(config):
+    commands = list()
+    no_switchport = config.get("interfaces", {}).get("no_switchport", [])
+    if not no_switchport:
+        return commands
+    for interface in no_switchport:
+        name = interface.get("name")
+        commands.append(f"interface {name}")
+        description = interface.get("description")
+        if description:
+            commands.append(f"description {description}")
+        ipv4_address = interface["ipv4"].get("address")
+        ipv4_mask = interface["ipv4"].get("mask")
+        ipv6_address = interface["ipv6"].get("address")
+        prefix = interface["ipv6"].get("prefix")
+        if ipv4_address and ipv4_mask:
+            commands.append(f"ip address {ipv4_address} {ipv4_mask}")
+        if ipv6_address and prefix:
+            commands.append(f"ipv6 address {ipv6_address}/{prefix}")
+        if not interface["shutdown"]:
+            commands.append("no shutdown")
+        standby = interface.get("standby")
+        if standby:
+            standby_version = standby["version"]
+            commands.append(f"standby version {standby_version}")
+            groups = standby.get("groups", [])
             for group in groups:
                 group_id = group["id"]
                 ipv4 = group.get("ipv4")
@@ -348,7 +390,8 @@ def generate_configuration(config):
         configure_layer2_security,
         configure_ip_source_bindings,
         configure_etherchannels,
-        configure_svis
+        configure_svis,
+        configure_no_switchport_interfaces
     ]
     for function in configuration_functions:
         commands.extend(function(config))
