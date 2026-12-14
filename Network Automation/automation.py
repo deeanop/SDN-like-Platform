@@ -224,6 +224,8 @@ def configure_spanning_tree(config):
 def configure_layer2_security(config):
     commands = list()
     security = config.get("security", {}).get("layer_2", {})
+    if not security:
+        return commands
     dhcp = security.get("dhcp_snooping", {})
     if dhcp:
         commands.append("ip dhcp snooping")
@@ -377,6 +379,69 @@ def configure_no_switchport_interfaces(config):
                     commands.append(f"standby {group_id} preempt")
     return commands
 
+def configure_subinterfaces(config):
+    commands = list()
+    subinterfaces = config.get("interfaces", {}).get("subinterfaces", [])
+    if not subinterfaces:
+        return commands
+    for subinterface in subinterfaces:
+        name = subinterface.get("name")
+        commands.append(f"interface {name}")
+        encapsulation_vlan = subinterface.get("vlan_id")
+        commands.append(f"encapsulation dot1q {encapsulation_vlan}")
+        description = subinterface.get("description")
+        if description:
+            commands.append(f"description {description}")
+        ipv4_address = subinterface["ipv4"].get("address")
+        ipv4_mask = subinterface["ipv4"].get("mask")
+        helper_address = subinterface["ipv4"].get("helper_address")
+        ipv6_address = subinterface["ipv6"].get("address")
+        prefix = subinterface["ipv6"].get("prefix")
+        dhcp_relay_destination = subinterface["ipv6"].get("dhcp_relay_destination")
+        nd_other_config_flag = subinterface["ipv6"].get("nd_other_config_flag")
+        if ipv4_address and ipv4_mask:
+            commands.append(f"ip address {ipv4_address} {ipv4_mask}")
+        if helper_address:
+            commands.append(f"ip helper-address {helper_address}")
+        if ipv6_address and prefix:
+            commands.append(f"ipv6 address {ipv6_address}/{prefix}")
+        if dhcp_relay_destination:
+            commands.append(f"ipv6 dhcp relay destination {dhcp_relay_destination}")
+        if nd_other_config_flag:
+            commands.append(f"ipv6 nd other-config-flag")
+        standby = subinterface.get("standby")
+        if standby:
+            standby_version = standby["version"]
+            commands.append(f"standby version {standby_version}")
+            groups = standby.get("groups", [])
+            for group in groups:
+                group_id = group["id"]
+                ipv4 = group.get("ipv4")
+                ipv6 = group.get("ipv6")
+                priority = group.get("priority")
+                preempt = group.get("preempt")
+                if ipv4:
+                    commands.append(f"standby {group_id} ip {ipv4}")
+                if ipv6:
+                    commands.append(f"standby {group_id} ipv6 {ipv6}/{prefix}")
+                if priority is not None:
+                    commands.append(f"standby {group_id} priority {priority}")
+                if preempt:
+                    commands.append(f"standby {group_id} preempt")
+    return commands
+
+def configure_static_routes(config):
+    pass
+
+def configure_ospf(config):
+    pass
+
+def configure_eigrp(config):
+    pass
+
+def configure_dhcp(config):
+    pass
+
 def generate_configuration(config):
     commands = list()
     configuration_functions = [
@@ -391,7 +456,12 @@ def generate_configuration(config):
         configure_ip_source_bindings,
         configure_etherchannels,
         configure_svis,
-        configure_no_switchport_interfaces
+        configure_no_switchport_interfaces,
+        configure_subinterfaces,
+        configure_static_routes,
+        configure_ospf,
+        configure_eigrp,
+        configure_dhcp
     ]
     for function in configuration_functions:
         commands.extend(function(config))
