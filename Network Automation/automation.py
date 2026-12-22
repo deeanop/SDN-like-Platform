@@ -564,7 +564,10 @@ def generate_configuration(config):
         configure_dhcp,
         configure_eigrp
     ]
-    commands.append("enable")
+    commands.extend([
+        "enable",
+        "configure terminal"
+        ])
     for function in configuration_functions:
         commands.append("configure terminal")
         commands.extend(function(config))
