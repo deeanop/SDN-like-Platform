@@ -75,6 +75,7 @@ def configure_vlans(config):
             f"vlan {vlan['id']}",
             f"name {vlan['name']}"
         ])
+    commands.append("end")
     return commands
 
 def configure_access_interfaces(config):
@@ -107,6 +108,7 @@ def configure_access_interfaces(config):
                 commands.append(f"switchport port-security mac-address {mac_address}")
         if interface.get("ip_source_guard", True):
             commands.append("ip verify source")
+    commands.append("end")
     return commands
 
 def configure_trunk_interfaces(config):
@@ -129,12 +131,14 @@ def configure_trunk_interfaces(config):
             commands.append("ip arp inspection trust")
         if interface.get('dhcp_snooping_trust', True):
             commands.append("ip dhcp snooping trust")
+    commands.append("end")
     return commands
 
 def configure_unused_interfaces(config):
     commands = list()
     unused = config.get("interfaces", {}).get("unused_interfaces", {})
     if not unused:
+        commands.append("end")
         return commands
     shutdown = unused.get("shutdown")
     serial = unused.get("Serial")
@@ -160,6 +164,7 @@ def configure_unused_interfaces(config):
                             ])
                             if shutdown:
                                 commands.append("shutdown")
+    commands.append("end")
     return commands
 
 def configure_security(config):
@@ -181,6 +186,7 @@ def configure_security(config):
     login_block = security.get("logic_block", {})
     if login_block:
         commands.append(f"login block-for {login_block['block_seconds']} attempts {login_block['attempts']} within {login_block['within_seconds']}")
+    commands.append("end")
     return commands
 
 def configure_time(config):
@@ -196,12 +202,14 @@ def configure_time(config):
     ntp_ipv6 = time_config.get("ntp_Server_ipv6")
     if ntp_ipv6:
         commands.append(f"ntp server {ntp_ipv6}")
+    commands.append("end")
     return commands
 
 def configure_spanning_tree(config):
     commands = list()
     spanning_tree = config.get("spanning_tree", {})
     if not spanning_tree:
+        commands.append("end")
         return commands
     commands.append("spanning-tree mode rapid-pvst")
     access_ports = spanning_tree.get("access_ports", {})
@@ -219,12 +227,14 @@ def configure_spanning_tree(config):
                 vlans = [vlans]
             vlan_list = ",".join(map(str, vlans))
             commands.append(f"spanning-tree vlan {vlan_list} root {role}")
+    commands.append("end")
     return commands
 
 def configure_layer2_security(config):
     commands = list()
     security = config.get("security", {}).get("layer_2", {})
     if not security:
+        commands.append("end")
         return commands
     dhcp = security.get("dhcp_snooping", {})
     if dhcp:
@@ -250,6 +260,7 @@ def configure_layer2_security(config):
         if interface_commands:
             commands.append(f"interface {interface_name}")
             commands.extend(interface_commands)
+    commands.append("end")
     return commands
 
 def configure_ip_source_bindings(config):
@@ -261,6 +272,7 @@ def configure_ip_source_bindings(config):
         vlan = interface["vlan"]
         interface_name = interface["name"]
         commands.append(f"ip source binding {mac_address} vlan {vlan} {ipv4_address} interface {interface_name}")
+    commands.append("end")
     return commands
 
 def configure_etherchannels(config):
@@ -296,12 +308,14 @@ def configure_etherchannels(config):
             native_vlan = channel.get("native_vlan")
             if native_vlan is not None:
                 commands.append(f"switchport trunk native vlan {native_vlan}")
+    commands.append("end")
     return commands
 
 def configure_svis(config):
     commands = list()
     svis = config.get("interfaces", {}).get("SVIs", [])
     if not svis:
+        commands.append("end")
         return commands
     for svi in svis:
         name = svi["name"]
@@ -335,12 +349,14 @@ def configure_svis(config):
                     commands.append(f"standby {group_id} priority {priority}")
                 if preempt:
                     commands.append(f"standby {group_id} preempt")
+    commands.append("end")
     return commands
 
 def configure_no_switchport_interfaces(config):
     commands = list()
     no_switchport = config.get("interfaces", {}).get("no_switchport", [])
     if not no_switchport:
+        commands.append("end")
         return commands
     for interface in no_switchport:
         name = interface.get("name")
@@ -377,12 +393,14 @@ def configure_no_switchport_interfaces(config):
                     commands.append(f"standby {group_id} priority {priority}")
                 if preempt:
                     commands.append(f"standby {group_id} preempt")
+    commands.append("end")
     return commands
 
 def configure_subinterfaces(config):
     commands = list()
     subinterfaces = config.get("interfaces", {}).get("subinterfaces", [])
     if not subinterfaces:
+        commands.append("end")
         return commands
     for subinterface in subinterfaces:
         name = subinterface.get("name")
@@ -428,12 +446,14 @@ def configure_subinterfaces(config):
                     commands.append(f"standby {group_id} priority {priority}")
                 if preempt:
                     commands.append(f"standby {group_id} preempt")
+    commands.append("end")
     return commands
 
 def configure_static_routes(config):
     commands = list()
     routes = config.get("routes")
     if not routes:
+        commands.append("end")
         return commands
     ipv4_static_routes = routes.get("static_routes", {}).get("ipv4", [])
     for route in ipv4_static_routes:
@@ -446,12 +466,14 @@ def configure_static_routes(config):
         destination = route["destination"]
         next_hop = route["next_hop"]
         commands.append(f"ipv6 route {destination} {next_hop}")
+    commands.append('end')
     return commands
 
 def configure_dhcp(config):
     commands = list()
     dhcp = config.get("dhcp", {})
     if not dhcp:
+        commands.append("end")
         return commands
     dhcpv4 = dhcp.get("ipv4", [])
     for pool in dhcpv4:
@@ -482,16 +504,19 @@ def configure_dhcp(config):
             commands.append(f"address prefix {network}")
         if dns_server:
             commands.append(f"dns-server {dns_server}")
+    commands.append("end")
     return commands
 
 def configure_eigrp(config):
     commands = list()
     routes = config.get("routes", {})
     if not routes:
+        commands.append("end")
         return commands
     else:
         dynamic_routes = routes.get("dynamic_routes", {})
         if not dynamic_routes:
+            commands.append("end")
             return commands
     protocols = routes.get("dynamic_routes", {}).get("protocol", [])
     for protocol in protocols:
@@ -516,6 +541,7 @@ def configure_eigrp(config):
                     f"interface {name}",
                     f"ipv6 eigrp {autonomous_system}"
                 ])
+    commands.append("end")
     return commands
 
 def generate_configuration(config):
@@ -535,14 +561,14 @@ def generate_configuration(config):
         configure_no_switchport_interfaces,
         configure_subinterfaces,
         configure_static_routes,
-        configure_dhcp
+        configure_dhcp,
+        configure_eigrp
     ]
-    commands.extend([
-        "enable",
-        "configure terminal"
-        ])
+    commands.append("enable")
     for function in configuration_functions:
+        commands.append("configure terminal")
         commands.extend(function(config))
+    commands.append("end")
     return commands
 
 
